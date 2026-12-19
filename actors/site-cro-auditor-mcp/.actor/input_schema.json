@@ -1,0 +1,48 @@
+{
+  "title": "Site CRO Auditor MCP Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "url": {
+      "title": "Target URL",
+      "type": "string",
+      "description": "Public http:// or https:// webpage URL to audit (SSRF-guarded against private/internal IPs).",
+      "editor": "textfield",
+      "pattern": "^https?://.+"
+    },
+    "viewports": {
+      "title": "Viewports",
+      "type": "array",
+      "description": "Viewports to audit: desktop (1440x900) and/or mobile (390x844).",
+      "default": [
+        "desktop",
+        "mobile"
+      ],
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "enum": [
+          "desktop",
+          "mobile"
+        ]
+      }
+    },
+    "checkLinks": {
+      "title": "Check Broken Links",
+      "type": "boolean",
+      "description": "Check up to 25 unique links on the page with a 5s timeout per link.",
+      "default": true
+    },
+    "timeoutMs": {
+      "title": "Timeout (ms)",
+      "type": "integer",
+      "description": "Navigation/fetch timeout in milliseconds (5000-45000).",
+      "default": 20000,
+      "minimum": 5000,
+      "maximum": 45000
+    }
+  },
+  "required": [
+    "url"
+  ]
+}

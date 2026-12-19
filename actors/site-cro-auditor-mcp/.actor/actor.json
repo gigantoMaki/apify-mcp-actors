@@ -1,0 +1,20 @@
+{
+  "actorSpecification": 1,
+  "name": "site-cro-auditor-mcp",
+  "title": "Site CRO, SEO & Security Auditor MCP",
+  "description": "Deterministic live webpage CRO, technical SEO, CSP/HSTS/X-Frame-Options security header, broken-link, console-error, and mobile/desktop viewport auditor exposed as both an Apify Actor and an MCP server (audit_url, audit_batch).",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "meta": {
+    "templateId": "mcp-server-nodejs"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "categories": [
+    "SEO_TOOLS",
+    "DEVELOPER_TOOLS",
+    "MCP_SERVERS"
+  ]
+}

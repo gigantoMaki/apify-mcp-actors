@@ -1,0 +1,18 @@
+{
+  "name": "ecom-niche-intel-mcp",
+  "version": "1.0.0",
+  "description": "Structured e-commerce listing auditor and niche margin/keyword gap intelligence exposed as a Pay-Per-Event Apify Actor and MCP server.",
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

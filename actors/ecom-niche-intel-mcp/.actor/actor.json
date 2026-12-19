@@ -1,0 +1,20 @@
+{
+  "actorSpecification": 1,
+  "name": "ecom-niche-intel-mcp",
+  "title": "E-Commerce Niche Margin & Keyword Gap Intel MCP",
+  "description": "Structured e-commerce and marketplace listing auditor plus niche pricing, Etsy/Shopify net-margin, and keyword gap intelligence exposed as both a Pay-Per-Event Apify Actor and an MCP server (analyze_niche, audit_listing).",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "meta": {
+    "templateId": "mcp-server-nodejs"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "categories": [
+    "ECOMMERCE",
+    "AI",
+    "MCP_SERVERS"
+  ]
+}

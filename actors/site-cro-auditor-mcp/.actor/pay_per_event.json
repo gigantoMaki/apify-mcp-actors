@@ -1,0 +1,16 @@
+{
+  "pricingModel": "PAY_PER_EVENT",
+  "currency": "USD",
+  "events": {
+    "actor_start": {
+      "eventTitle": "Actor Run Start",
+      "eventDescription": "Charged once when an Actor run or Standby MCP session starts.",
+      "eventPriceUsd": 0.002
+    },
+    "audit_page": {
+      "eventTitle": "Audited Page",
+      "eventDescription": "Charged per valid public URL audited (includes desktop + mobile viewport audit, security headers, CRO rubric, and up to 25 link checks). Never charged on SSRF/INVALID_URL rejections.",
+      "eventPriceUsd": 0.015
+    }
+  }
+}

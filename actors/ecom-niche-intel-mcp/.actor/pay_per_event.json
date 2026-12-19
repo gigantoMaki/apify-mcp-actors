@@ -1,0 +1,16 @@
+{
+  "pricingModel": "PAY_PER_EVENT",
+  "currency": "USD",
+  "events": {
+    "niche_report": {
+      "eventTitle": "Niche Intelligence Report",
+      "eventDescription": "Charged per completed analyze_niche report (price bands, marketplace fee/margin math, ranked keyword gaps, title score, recommendations).",
+      "eventPriceUsd": 0.02
+    },
+    "listing_audit": {
+      "eventTitle": "Single Listing Audit",
+      "eventDescription": "Charged per completed audit_listing run on a valid public URL (never charged on SSRF/INVALID_URL rejections).",
+      "eventPriceUsd": 0.01
+    }
+  }
+}

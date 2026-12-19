@@ -1,0 +1,59 @@
+{
+  "title": "E-Commerce Niche Intel MCP Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Analysis Mode",
+      "type": "string",
+      "description": "Choose 'analyze_niche' for multi-listing pricing/keyword-gap/margin analysis, or 'audit_listing' for a single listing URL audit.",
+      "enum": [
+        "analyze_niche",
+        "audit_listing"
+      ],
+      "default": "analyze_niche",
+      "editor": "select"
+    },
+    "query": {
+      "title": "Niche Query",
+      "type": "string",
+      "description": "Target search query (required for analyze_niche, max 120 chars).",
+      "maxLength": 120,
+      "editor": "textfield"
+    },
+    "listingUrl": {
+      "title": "Listing URL",
+      "type": "string",
+      "description": "Public http:// or https:// listing URL (required for audit_listing, SSRF-guarded).",
+      "editor": "textfield"
+    },
+    "listings": {
+      "title": "BYO Listings Data",
+      "type": "array",
+      "description": "Optional array of {title, price, currency, reviews, rating, tags} objects for deterministic offline/BYO niche analysis without scraping blocks.",
+      "editor": "json"
+    },
+    "targetCostUsd": {
+      "title": "Target Unit Cost (USD)",
+      "type": "number",
+      "description": "COGS / fulfillment cost per unit in USD used to calculate net profit and net margin %.",
+      "default": 0,
+      "minimum": 0
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "type": "string",
+      "description": "Fee schedule applied to marginEstimate (etsy: 6.5% txn + $0.20 listing + 3% + $0.25 payment; shopify: 2.9% + $0.30; generic: 3%).",
+      "enum": [
+        "etsy",
+        "shopify",
+        "generic"
+      ],
+      "default": "etsy",
+      "editor": "select"
+    }
+  },
+  "required": [
+    "mode"
+  ]
+}
