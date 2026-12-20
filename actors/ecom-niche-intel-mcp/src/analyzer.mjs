@@ -405,6 +405,39 @@ async function fetchListingHtml(startUrl, options = {}) {
   return { ok: false, error: { code: 'TOO_MANY_REDIRECTS', message: `Exceeded ${MAX_REDIRECTS} redirects.` } };
 }
 
+const SUPPORTED_MARKETPLACES = new Set(['etsy', 'shopify', 'generic']);
+const SUPPORTED_CURRENCIES = new Set(['USD']);
+
+function validateMarketplaceAndCost(marketplace, targetCostUsd) {
+  const market = marketplace == null || marketplace === '' ? 'etsy' : String(marketplace).toLowerCase().trim();
+  if (!SUPPORTED_MARKETPLACES.has(market)) {
+    return {
+      ok: false,
+      error: {
+        code: 'INVALID_INPUT',
+        message: `Unsupported marketplace "${marketplace}"; expected one of: etsy, shopify, generic.`,
+      },
+    };
+  }
+  const cost = targetCostUsd == null ? 0 : Number(targetCostUsd);
+  if (!Number.isFinite(cost) || cost < 0) {
+    return {
+      ok: false,
+      error: {
+        code: 'INVALID_INPUT',
+        message: 'targetCostUsd must be a non-negative finite number.',
+      },
+    };
+  }
+  return { ok: true, market, cost };
+}
+
+function normalizeCurrency(raw) {
+  const clean = raw == null || String(raw).trim() === '' ? 'USD' : String(raw).trim().toUpperCase();
+  if (clean === '$') return 'USD';
+  return clean;
+}
+
 export async function analyzeNiche(input = {}, options = {}) {
   const {
     query = '',
@@ -421,9 +454,9 @@ export async function analyzeNiche(input = {}, options = {}) {
     };
   }
 
-  const market = ['etsy', 'shopify', 'generic'].includes(String(marketplace).toLowerCase())
-    ? String(marketplace).toLowerCase()
-    : 'etsy';
+  const common = validateMarketplaceAndCost(marketplace, targetCostUsd);
+  if (!common.ok) return common;
+  const { market, cost } = common;
 
   const normalizedListings = Array.isArray(listings) ? listings.filter((l) => l && typeof l === 'object') : [];
   if (normalizedListings.length === 0) {
@@ -431,7 +464,44 @@ export async function analyzeNiche(input = {}, options = {}) {
       ok: false,
       error: {
         code: 'NO_LISTINGS',
-        message: 'Provide at least 1 listing in listings[] for deterministic offline/BYO niche analysis.',
+        message:
+          'analyze_niche requires at least 1 USD listing in listings[] ({ title, price, currency?: "USD" }); query-only scraping is not supported. Provide BYO listings[] or use audit_listing with a public listingUrl.',
+      },
+    };
+  }
+
+  const seenCurrencies = new Set();
+  for (let i = 0; i < normalizedListings.length; i += 1) {
+    const item = normalizedListings[i];
+    const title = String(item.title || '').trim();
+    const price = Number(item.price);
+    if (!title || !Number.isFinite(price) || price <= 0) {
+      return {
+        ok: false,
+        error: {
+          code: 'INVALID_INPUT',
+          message: `listings[${i}] must include a non-empty title and positive numeric price.`,
+        },
+      };
+    }
+    const cur = normalizeCurrency(item.currency);
+    seenCurrencies.add(cur);
+    if (!SUPPORTED_CURRENCIES.has(cur)) {
+      return {
+        ok: false,
+        error: {
+          code: 'UNSUPPORTED_CURRENCY',
+          message: `Unsupported currency "${cur}" in listings[${i}]; margin and fee calculations currently support USD listings only.`,
+        },
+      };
+    }
+  }
+  if (seenCurrencies.size > 1) {
+    return {
+      ok: false,
+      error: {
+        code: 'UNSUPPORTED_CURRENCY',
+        message: `Mixed currencies (${Array.from(seenCurrencies).join(', ')}) are not supported; supply all listings in USD.`,
       },
     };
   }
@@ -439,7 +509,7 @@ export async function analyzeNiche(input = {}, options = {}) {
   const priceStats = computePriceStats(normalizedListings.map((l) => l.price));
   const marginEstimate = calculateMarginEstimate({
     grossPriceUsd: priceStats.recommendedPriceUsd,
-    targetCostUsd,
+    targetCostUsd: cost,
     marketplace: market,
   });
   const keywordGaps = extractKeywordGaps(normalizedListings, cleanQuery);
@@ -483,6 +553,12 @@ export async function auditListing(input = {}, options = {}) {
     marketplace = 'etsy',
   } = input;
 
+  const common = validateMarketplaceAndCost(marketplace, targetCostUsd);
+  if (!common.ok) {
+    return { ok: false, listingUrl: listingUrl || '', error: common.error };
+  }
+  const { market, cost } = common;
+
   const safe = await assertSafeUrl(listingUrl, { allowPrivateHosts: Boolean(options.allowPrivateHosts) });
   if (!safe.ok) {
     return { ok: false, listingUrl: listingUrl || '', error: safe.error };
@@ -493,16 +569,23 @@ export async function auditListing(input = {}, options = {}) {
     return { ok: false, listingUrl: safe.url, error: fetched.error };
   }
 
-  const market = ['etsy', 'shopify', 'generic'].includes(String(marketplace).toLowerCase())
-    ? String(marketplace).toLowerCase()
-    : 'etsy';
-
   const parsed = parseListingHtml(fetched.html);
+  const currency = normalizeCurrency(parsed.currency);
+  if (!SUPPORTED_CURRENCIES.has(currency)) {
+    return {
+      ok: false,
+      listingUrl: fetched.finalUrl,
+      error: {
+        code: 'UNSUPPORTED_CURRENCY',
+        message: `Unsupported listing currency "${currency}"; USD fee and margin calculations require USD listings.`,
+      },
+    };
+  }
   const listings = [parsed];
   const priceStats = computePriceStats([parsed.price]);
   const marginEstimate = calculateMarginEstimate({
     grossPriceUsd: priceStats.recommendedPriceUsd,
-    targetCostUsd,
+    targetCostUsd: cost,
     marketplace: market,
   });
   const keywordGaps = extractKeywordGaps(listings);

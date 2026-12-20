@@ -123,7 +123,11 @@ export async function handleMcpRequest(payload, deps = {}) {
     });
   }
 
-  if (method === 'notifications/initialized' || method === 'ping') {
+  if (method === 'notifications/initialized' || method.startsWith('notifications/')) {
+    return null;
+  }
+
+  if (method === 'ping') {
     return jsonRpcResult(id, {});
   }
 
@@ -208,6 +212,11 @@ export function createMcpHttpServer(deps = {}) {
       }
 
       const response = await handleMcpRequest(payload, deps);
+      if (response === null) {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(response));
       return;

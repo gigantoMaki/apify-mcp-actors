@@ -421,13 +421,32 @@ export async function diffSnapshots(previousSnapshot, currentUrlOrSnapshot, opti
     throw new Error('current_url_or_snapshot must be a URL string or snapshot object');
   }
 
-  if (typeof charge === 'function') {
-    await charge('diff_check', 1);
-  }
-
   const prevHash = previousSnapshot.content_hash || '';
   const currHash = currentSnapshot.content_hash || '';
   const effectiveMode = currentSnapshot.mode || previousSnapshot.mode || 'pricing';
+
+  if (effectiveMode === 'pricing') {
+    const prevItemsCheck = Array.isArray(previousSnapshot.structured_items) ? previousSnapshot.structured_items : [];
+    const currItemsCheck = Array.isArray(currentSnapshot.structured_items) ? currentSnapshot.structured_items : [];
+    const prevByTier = new Map(prevItemsCheck.map((t) => [String(t.name || '').toLowerCase(), t]));
+    for (const currTier of currItemsCheck) {
+      const prevTier = prevByTier.get(String(currTier.name || '').toLowerCase());
+      if (
+        prevTier &&
+        prevTier.currency &&
+        currTier.currency &&
+        String(prevTier.currency).trim().toUpperCase() !== String(currTier.currency).trim().toUpperCase()
+      ) {
+        throw new Error(
+          `Incompatible currency comparison for tier "${currTier.name}": ${prevTier.currency} vs ${currTier.currency}.`
+        );
+      }
+    }
+  }
+
+  if (typeof charge === 'function') {
+    await charge('diff_check', 1);
+  }
 
   if (prevHash && currHash && prevHash === currHash) {
     return {
@@ -625,6 +644,7 @@ export async function batchCheckCompetitors(targets, options = {}) {
           });
         }
       } catch (err) {
+        if (err && err.isBillingError) throw err;
         errors.push({
           index: idx,
           url: target.url,

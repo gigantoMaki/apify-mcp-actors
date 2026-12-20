@@ -17,20 +17,31 @@
     "query": {
       "title": "Niche Query",
       "type": "string",
-      "description": "Target search query (required for analyze_niche, max 120 chars).",
+      "description": "Target niche query (required for analyze_niche along with listings[], max 120 chars).",
       "maxLength": 120,
+      "prefill": "etsy budget tracker",
       "editor": "textfield"
     },
     "listingUrl": {
       "title": "Listing URL",
       "type": "string",
-      "description": "Public http:// or https:// listing URL (required for audit_listing, SSRF-guarded).",
+      "description": "Public http:// or https:// USD listing URL (required for audit_listing, SSRF-guarded).",
       "editor": "textfield"
     },
     "listings": {
-      "title": "BYO Listings Data",
+      "title": "BYO Listings Data (USD)",
       "type": "array",
-      "description": "Optional array of {title, price, currency, reviews, rating, tags} objects for deterministic offline/BYO niche analysis without scraping blocks.",
+      "description": "Required for analyze_niche: non-empty array of USD {title, price, currency, reviews, rating, tags} objects for deterministic BYO niche analysis (query-only scraping is not supported; use audit_listing for a single URL).",
+      "prefill": [
+        {
+          "title": "Monthly Budget Tracker Spreadsheet Template Instant Download",
+          "price": 12,
+          "currency": "USD",
+          "reviews": 140,
+          "rating": 4.9,
+          "tags": ["budget spreadsheet", "finance planner"]
+        }
+      ],
       "editor": "json"
     },
     "targetCostUsd": {

@@ -80,7 +80,7 @@ export async function handleMcpRequest(payload, deps = {}) {
     });
   }
 
-  if (method === 'notifications/initialized') {
+  if (method === 'notifications/initialized' || method.startsWith('notifications/')) {
     return null;
   }
 
@@ -102,40 +102,55 @@ export async function handleMcpRequest(payload, deps = {}) {
       charge: deps.charge || null,
     };
 
-    if (toolName === 'analyze_niche') {
-      const result = await analyzeNiche(
-        {
-          query: args.query,
-          listings: args.listings,
-          targetCostUsd: args.targetCostUsd,
-          marketplace: args.marketplace,
+    try {
+      if (toolName === 'analyze_niche') {
+        const result = await analyzeNiche(
+          {
+            query: args.query,
+            listings: args.listings,
+            targetCostUsd: args.targetCostUsd,
+            marketplace: args.marketplace,
+          },
+          safeOptions,
+        );
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: result,
+          isError: !result.ok,
+        });
+      }
+
+      if (toolName === 'audit_listing') {
+        const result = await auditListing(
+          {
+            listingUrl: args.listingUrl,
+            targetCostUsd: args.targetCostUsd,
+            marketplace: args.marketplace,
+          },
+          safeOptions,
+        );
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: result,
+          isError: !result.ok,
+        });
+      }
+
+      return jsonRpcError(id, -32602, `Unknown tool: ${String(toolName)}`);
+    } catch (err) {
+      const errResult = {
+        ok: false,
+        error: {
+          code: err?.code || 'TOOL_EXECUTION_ERROR',
+          message: err instanceof Error ? err.message : String(err),
         },
-        safeOptions,
-      );
+      };
       return jsonRpcResult(id, {
-        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
-        structuredContent: result,
-        isError: !result.ok,
+        content: [{ type: 'text', text: JSON.stringify(errResult, null, 2) }],
+        structuredContent: errResult,
+        isError: true,
       });
     }
-
-    if (toolName === 'audit_listing') {
-      const result = await auditListing(
-        {
-          listingUrl: args.listingUrl,
-          targetCostUsd: args.targetCostUsd,
-          marketplace: args.marketplace,
-        },
-        safeOptions,
-      );
-      return jsonRpcResult(id, {
-        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
-        structuredContent: result,
-        isError: !result.ok,
-      });
-    }
-
-    return jsonRpcError(id, -32602, `Unknown tool: ${String(toolName)}`);
   }
 
   return jsonRpcError(id, -32601, `Method not found: ${method}`);

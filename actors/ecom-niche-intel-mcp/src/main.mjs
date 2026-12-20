@@ -2,37 +2,81 @@ import { pathToFileURL } from 'node:url';
 import { analyzeNiche, auditListing } from './analyzer.mjs';
 import { createMcpHttpServer } from './mcp_server.mjs';
 
-async function loadApifyActor() {
+async function loadApifyActor(importApify = () => import('apify')) {
+  let mod;
   try {
-    const mod = await import('apify');
-    return mod.Actor;
-  } catch {
-    return {
-      init: async () => {},
-      getInput: async () => {
-        if (process.env.APIFY_INPUT_JSON) {
-          return JSON.parse(process.env.APIFY_INPUT_JSON);
-        }
-        return {};
-      },
-      charge: async () => {},
-      pushData: async () => {},
-      exit: async () => {},
-    };
+    mod = await importApify();
+  } catch (err) {
+    throw new Error(
+      `Apify SDK import failed; refusing to start without production Actor/billing: ${err instanceof Error ? err.message : String(err)}`
+    );
   }
+  if (!mod || !mod.Actor) {
+    throw new Error('Apify SDK did not export Actor; refusing to start without production billing.');
+  }
+  return mod.Actor;
+}
+
+export function createSafeCharge(actor) {
+  if (!actor || typeof actor.charge !== 'function') {
+    throw new Error('Billing unavailable: Actor.charge is required in production.');
+  }
+  const settledKeys = new Set();
+  const uncertainKeys = new Set();
+
+  return async (eventName, count = 1, opts = {}) => {
+    const key = opts && opts.idempotencyKey ? String(opts.idempotencyKey) : null;
+    if (key && settledKeys.has(key)) {
+      return { chargedCount: 0, deduplicated: true };
+    }
+    if (key && uncertainKeys.has(key)) {
+      const err = new Error(
+        `BILLING_RETRY_UNCERTAIN: previous charge for "${eventName}" (${key}) had an uncertain outcome; reconcile billing before retrying to avoid duplicate charges.`
+      );
+      err.code = 'BILLING_RETRY_UNCERTAIN';
+      err.isBillingError = true;
+      throw err;
+    }
+
+    let res;
+    try {
+      res = await actor.charge({ eventName, count });
+    } catch (cause) {
+      if (key) uncertainKeys.add(key);
+      const err = new Error(
+        `BILLING_CHARGE_FAILED: charge for "${eventName}" failed: ${cause instanceof Error ? cause.message : String(cause)}`
+      );
+      err.code = 'BILLING_CHARGE_FAILED';
+      err.isBillingError = true;
+      err.cause = cause;
+      throw err;
+    }
+
+    if (
+      res &&
+      (res.eventChargeLimitReached === true ||
+        res.ok === false ||
+        (count > 0 && typeof res.chargedCount === 'number' && res.chargedCount < count))
+    ) {
+      const err = new Error(
+        `BILLING_LIMIT_REACHED: charge for "${eventName}" was refused (chargedCount=${res.chargedCount ?? 0}, limitReached=${Boolean(res.eventChargeLimitReached)}).`
+      );
+      err.code = 'BILLING_LIMIT_REACHED';
+      err.isBillingError = true;
+      throw err;
+    }
+
+    if (key) settledKeys.add(key);
+    return res;
+  };
 }
 
 export async function runActor(options = {}) {
-  const actor = options.actor || (await loadApifyActor());
+  const actor = options.actor || (await loadApifyActor(options.importApify));
   const analyzerOptions = options.analyzerOptions || {};
+  const charge = createSafeCharge(actor);
 
   await actor.init();
-
-  const charge = async (eventName, count = 1) => {
-    if (typeof actor.charge === 'function') {
-      await actor.charge({ eventName, count });
-    }
-  };
 
   if (process.env.ACTOR_META_ORIGIN === 'STANDBY' || process.env.MCP_HTTP_PORT) {
     const port = Number(process.env.ACTOR_STANDBY_PORT || process.env.MCP_HTTP_PORT || 8080);
