@@ -29,16 +29,16 @@ jobs:
         working-directory: actors/site-cro-auditor-mcp
         run: |
           mcp-publisher validate
-          mcp-publisher publish
+          mcp-publisher publish --skip-existing
 
       - name: Validate and publish ecom-niche-intel-mcp
         working-directory: actors/ecom-niche-intel-mcp
         run: |
           mcp-publisher validate
-          mcp-publisher publish
+          mcp-publisher publish --skip-existing
 
       - name: Validate and publish pricing-changelog-diff-mcp
         working-directory: actors/pricing-changelog-diff-mcp
         run: |
           mcp-publisher validate
-          mcp-publisher publish
+          mcp-publisher publish --skip-existing

@@ -83,5 +83,10 @@ test('.github/workflows/publish-mcp-registry.yml wires GitHub Actions OIDC publi
   assert.match(yml, /actors\/site-cro-auditor-mcp/);
   assert.match(yml, /actors\/ecom-niche-intel-mcp/);
   assert.match(yml, /actors\/pricing-changelog-diff-mcp/);
-  assert.match(yml, /mcp-publisher\s+publish/);
+  assert.match(yml, /mcp-publisher\s+publish\s+--skip-existing/);
+  const publishMatches = yml.match(/mcp-publisher\s+publish\b[^\n]*/g) || [];
+  assert.equal(publishMatches.length, EXPECTED_ACTORS.length);
+  for (const line of publishMatches) {
+    assert.match(line, /--skip-existing/, `Expected --skip-existing in: ${line}`);
+  }
 });
