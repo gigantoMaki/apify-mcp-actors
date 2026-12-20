@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   assertSafeUrl,
@@ -290,5 +293,22 @@ test('live HTTP MCP server handles /health, /mcp tools/call, and malformed JSON 
     assert.equal(badJson.error.code, -32700);
   } finally {
     await new Promise((r) => mcpServer.close(r));
+  }
+});
+
+test('input_schema.json uses valid Apify v1 schema with no disallowed items.enum', () => {
+  const schemaPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.actor/input_schema.json');
+  const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+
+  assert.equal(schema.schemaVersion, 1);
+  assert.equal(schema.type, 'object');
+  assert.ok(schema.properties && typeof schema.properties === 'object');
+
+  for (const [propName, propSchema] of Object.entries(schema.properties)) {
+    assert.equal(
+      propSchema?.items?.enum,
+      undefined,
+      `Property schema.properties.${propName}.items.enum is not allowed in Apify input_schema v1`,
+    );
   }
 });

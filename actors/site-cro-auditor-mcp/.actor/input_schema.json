@@ -20,11 +20,7 @@
       ],
       "editor": "stringList",
       "items": {
-        "type": "string",
-        "enum": [
-          "desktop",
-          "mobile"
-        ]
+        "type": "string"
       }
     },
     "checkLinks": {
