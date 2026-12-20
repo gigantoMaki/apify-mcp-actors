@@ -1,0 +1,38 @@
+name: Publish to Official MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download official mcp-publisher CLI
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar -xz mcp-publisher
+          chmod +x mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/mcp-publisher
+          mcp-publisher --help
+
+      - name: Authenticate via GitHub Actions OIDC
+        run: mcp-publisher login github-oidc
+
+      - name: Validate and publish site-cro-auditor-mcp
+        working-directory: actors/site-cro-auditor-mcp
+        run: |
+          mcp-publisher validate
+          mcp-publisher publish
+
+      - name: Validate and publish ecom-niche-intel-mcp
+        working-directory: actors/ecom-niche-intel-mcp
+        run: |
+          mcp-publisher validate
+          mcp-publisher publish

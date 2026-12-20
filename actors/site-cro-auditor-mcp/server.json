@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gigantoMaki/site-cro-auditor-mcp",
+  "title": "Site CRO, SEO & Security Auditor MCP",
+  "description": "Live webpage CRO, technical SEO, security header, broken-link, and viewport auditor MCP server.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/techymaki/site-cro-auditor-mcp",
+  "repository": {
+    "url": "https://github.com/gigantoMaki/apify-mcp-actors",
+    "source": "github",
+    "subfolder": "actors/site-cro-auditor-mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://techymaki--site-cro-auditor-mcp.apify.actor/mcp"
+    }
+  ]
+}
