@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "pricing-changelog-diff-mcp",
+  "title": "Competitor Pricing & Changelog Diff Monitor MCP",
+  "description": "Deterministic SaaS pricing page and changelog snapshot + diff engine exposed as a Pay-Per-Event Apify Actor and Streamable HTTP MCP server.",
+  "version": "1.0",
+  "usesStandbyMode": true,
+  "meta": {
+    "templateId": "mcp-server-nodejs"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

@@ -1,0 +1,56 @@
+{
+  "title": "Competitor Pricing & Changelog Diff Monitor MCP Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Execution Mode",
+      "type": "string",
+      "description": "Choose snapshot_page to capture a normalized baseline, diff_snapshots to compare against a prior snapshot, or batch_check_competitors to check up to 10 targets.",
+      "enum": ["snapshot_page", "diff_snapshots", "batch_check_competitors"],
+      "default": "snapshot_page",
+      "editor": "select"
+    },
+    "url": {
+      "title": "Target URL",
+      "type": "string",
+      "description": "Public HTTP/HTTPS pricing or changelog URL to snapshot or diff.",
+      "editor": "textfield"
+    },
+    "pageMode": {
+      "title": "Page Parser Mode",
+      "type": "string",
+      "description": "Structured extraction mode for the target page.",
+      "enum": ["auto", "pricing", "changelog"],
+      "default": "auto",
+      "editor": "select"
+    },
+    "previousSnapshot": {
+      "title": "Previous Snapshot JSON",
+      "type": "object",
+      "description": "Baseline snapshot object returned by an earlier snapshot_page call (used in diff_snapshots mode).",
+      "editor": "json"
+    },
+    "currentUrlOrSnapshot": {
+      "title": "Current URL or Snapshot JSON",
+      "type": "string",
+      "description": "Live URL to compare against previousSnapshot in diff_snapshots mode (defaults to url if omitted).",
+      "editor": "textfield"
+    },
+    "targets": {
+      "title": "Batch Competitor Targets (max 10)",
+      "type": "array",
+      "description": "Array of target objects ({ url, mode, previous_snapshot }) for batch_check_competitors mode.",
+      "editor": "json"
+    },
+    "timeoutMs": {
+      "title": "HTTP Timeout (ms)",
+      "type": "integer",
+      "description": "Maximum HTTP fetch timeout in milliseconds (capped at 10000 ms).",
+      "default": 10000,
+      "minimum": 1000,
+      "maximum": 10000,
+      "editor": "number"
+    }
+  }
+}

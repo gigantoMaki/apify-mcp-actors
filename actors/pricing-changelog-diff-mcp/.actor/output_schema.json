@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Competitor Pricing & Changelog Diff Monitor MCP Output",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Diff & Snapshot Output",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

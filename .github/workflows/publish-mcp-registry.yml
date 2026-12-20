@@ -36,3 +36,9 @@ jobs:
         run: |
           mcp-publisher validate
           mcp-publisher publish
+
+      - name: Validate and publish pricing-changelog-diff-mcp
+        working-directory: actors/pricing-changelog-diff-mcp
+        run: |
+          mcp-publisher validate
+          mcp-publisher publish

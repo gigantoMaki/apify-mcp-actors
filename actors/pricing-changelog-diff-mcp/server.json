@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gigantoMaki/pricing-changelog-diff-mcp",
+  "title": "Competitor Pricing & Changelog Diff Monitor MCP",
+  "description": "Monitor SaaS pricing pages and changelogs for tier, price, and release diffs via MCP.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/techymaki/pricing-changelog-diff-mcp",
+  "repository": {
+    "url": "https://github.com/gigantoMaki/apify-mcp-actors",
+    "source": "github",
+    "subfolder": "actors/pricing-changelog-diff-mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://techymaki--pricing-changelog-diff-mcp.apify.actor/mcp"
+    }
+  ]
+}

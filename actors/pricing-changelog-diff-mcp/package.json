@@ -1,0 +1,18 @@
+{
+  "name": "pricing-changelog-diff-mcp",
+  "version": "1.0.0",
+  "description": "Deterministic SaaS pricing page and changelog diff monitor exposed as a Pay-Per-Event Apify Actor and Streamable HTTP MCP server.",
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

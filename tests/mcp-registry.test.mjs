@@ -28,6 +28,14 @@ const EXPECTED_ACTORS = [
     websiteUrl: 'https://apify.com/techymaki/ecom-niche-intel-mcp',
     remoteUrl: 'https://techymaki--ecom-niche-intel-mcp.apify.actor/mcp',
   },
+  {
+    dir: 'actors/pricing-changelog-diff-mcp',
+    name: 'io.github.gigantoMaki/pricing-changelog-diff-mcp',
+    title: 'Competitor Pricing & Changelog Diff Monitor MCP',
+    version: '1.0.0',
+    websiteUrl: 'https://apify.com/techymaki/pricing-changelog-diff-mcp',
+    remoteUrl: 'https://techymaki--pricing-changelog-diff-mcp.apify.actor/mcp',
+  },
 ];
 
 for (const spec of EXPECTED_ACTORS) {
@@ -74,5 +82,6 @@ test('.github/workflows/publish-mcp-registry.yml wires GitHub Actions OIDC publi
   assert.match(yml, /mcp-publisher\s+login\s+github-oidc/);
   assert.match(yml, /actors\/site-cro-auditor-mcp/);
   assert.match(yml, /actors\/ecom-niche-intel-mcp/);
+  assert.match(yml, /actors\/pricing-changelog-diff-mcp/);
   assert.match(yml, /mcp-publisher\s+publish/);
 });
