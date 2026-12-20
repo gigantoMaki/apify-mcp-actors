@@ -312,3 +312,18 @@ test('input_schema.json uses valid Apify v1 schema with no disallowed items.enum
     );
   }
 });
+
+test('output_schema.json exists with valid Apify v1 schema and is referenced in actor.json', () => {
+  const actorDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.actor');
+  const actorJson = JSON.parse(fs.readFileSync(path.join(actorDir, 'actor.json'), 'utf8'));
+  const outputSchemaPath = path.join(actorDir, 'output_schema.json');
+
+  assert.equal(actorJson.output, './output_schema.json');
+  assert.equal(fs.existsSync(outputSchemaPath), true);
+
+  const outputSchema = JSON.parse(fs.readFileSync(outputSchemaPath, 'utf8'));
+  assert.equal(outputSchema.actorOutputSchemaVersion, 1);
+  assert.equal(outputSchema.type, 'object');
+  assert.ok(outputSchema.properties?.overview);
+  assert.equal(outputSchema.properties.overview.template, '{{links.apiDefaultDatasetUrl}}/items');
+});
